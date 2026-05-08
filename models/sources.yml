@@ -1,0 +1,20 @@
+version: 2
+
+sources:
+  - name: trustpilot
+    database: gorgias-case-study-495423
+    schema: TrustPilot
+    tables:
+      - name: reviews
+        description: "Raw Trustpilot reviews scraped by the Python pipeline."
+        config:
+          loaded_at_field: date_published
+          freshness:
+            warn_after: {count: 24, period: hour}
+            error_after: {count: 48, period: hour}
+
+      - name: leads_enriched
+        description: "Ecommerce leads enriched with Trustpilot page status and review count."
+
+      - name: review_analysis
+        description: "Raw LLM-generated sentiment and category analysis for each review. May contain duplicates — use stg_trustpilot__review_analysis."

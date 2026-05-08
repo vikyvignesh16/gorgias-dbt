@@ -1,0 +1,106 @@
+version: 2
+
+models:
+  - name: stg_trustpilot__reviews
+    description: "Cleaned and typed Trustpilot review data. One row per review."
+    columns:
+      - name: domain
+        description: "Merchant domain the review was scraped from."
+        tests:
+          - not_null
+
+      - name: reviewer_name
+        description: "Display name of the reviewer. 'Guest' indicates an anonymous review."
+
+      - name: review_title
+        description: "Title of the review as written by the reviewer."
+
+      - name: review_text
+        description: "Full body text of the review."
+
+      - name: star_rating
+        description: "Star rating from 1 (lowest) to 5 (highest)."
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4, 5]
+                quote: false
+
+      - name: date_published
+        description: "Date the review was published on Trustpilot."
+        tests:
+          - not_null
+
+      - name: company_replied
+        description: "True if the merchant posted a reply to this review."
+        tests:
+          - not_null
+
+      - name: review_length
+        description: "Character count of the trimmed review_text."
+        tests:
+          - not_null
+
+      - name: is_anonymous
+        description: "True when reviewer_name is 'Guest'."
+        tests:
+          - not_null
+
+  - name: stg_trustpilot__review_analysis
+    description: "Deduplicated LLM analysis of Trustpilot reviews. One row per domain + reviewer + date."
+    columns:
+      - name: domain
+        tests:
+          - not_null
+
+      - name: date_published
+        tests:
+          - not_null
+
+      - name: sentiment
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['positive', 'neutral', 'negative']
+
+      - name: main_category
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['shipping', 'product_quality', 'customer_service', 'pricing', 'returns', 'packaging', 'website_experience', 'other']
+
+  - name: stg_trustpilot__leads
+    description: "Cleaned and enriched lead data. One row per domain."
+    columns:
+      - name: domain
+        description: "Merchant domain — primary identifier."
+        tests:
+          - not_null
+          - unique
+
+      - name: ecommerce_platform
+        description: "Ecommerce platform the merchant uses (e.g. Shopify, WooCommerce)."
+
+      - name: helpdesk
+        description: "Current helpdesk solution used by the merchant."
+
+      - name: technologies_app_partners
+        description: "Other technologies and app partners in the merchant's stack."
+
+      - name: estimated_gmv_band
+        description: "Estimated GMV band for the merchant."
+
+      - name: status
+        description: "Whether a Trustpilot page was found for this domain."
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['page exists', 'page does not exist']
+
+      - name: review_count
+        description: "Total number of reviews found on the Trustpilot page."
+        tests:
+          - not_null

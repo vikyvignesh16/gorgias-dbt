@@ -1,0 +1,51 @@
+version: 2
+
+models:
+  - name: mart_trustpilot__reviews
+    description: >
+      Aggregated review summary per merchant domain. One row per domain with
+      review volume, rating distribution, company reply engagement, and review
+      date range. Intended for sales and growth analytics use.
+    columns:
+      - name: domain
+        description: "Merchant domain — primary key for this mart."
+        tests:
+          - not_null
+          - unique
+
+      - name: total_reviews
+        description: "Total number of Trustpilot reviews scraped for this domain."
+        tests:
+          - not_null
+
+      - name: avg_rating
+        description: "Average star rating across all reviews, rounded to 2 decimal places."
+        tests:
+          - not_null
+
+      - name: total_5_star
+        description: "Count of 5-star reviews."
+
+      - name: total_1_star
+        description: "Count of 1-star reviews."
+
+      - name: pct_5_star
+        description: "Percentage of reviews with a 5-star rating."
+
+      - name: pct_1_star
+        description: "Percentage of reviews with a 1-star rating."
+
+      - name: total_company_replies
+        description: "Count of reviews where the company posted a reply."
+
+      - name: pct_company_replied
+        description: "Percentage of reviews with a company reply."
+
+      - name: earliest_review
+        description: "Date of the oldest review for this domain."
+
+      - name: latest_review
+        description: "Date of the most recent review for this domain."
+
+      - name: anonymous_reviews
+        description: "Count of reviews submitted by 'Guest' (anonymous) accounts."
