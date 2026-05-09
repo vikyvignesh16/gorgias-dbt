@@ -1,0 +1,49 @@
+version: 2
+
+models:
+  - name: int_trustpilot__domain_metrics
+    description: >
+      Per-domain join of lead metadata and aggregated review analysis.
+      One row per domain. Feeds mart_trustpilot__lead_scoring and
+      mart_trustpilot__competitor_analysis.
+    columns:
+      - name: domain
+        description: "Merchant domain — primary key."
+        tests:
+          - not_null
+          - unique
+
+      - name: ecommerce_platform
+        description: "Ecommerce platform the merchant uses."
+
+      - name: helpdesk
+        description: "Current helpdesk solution used by the merchant."
+
+      - name: estimated_gmv_band
+        description: "Estimated GMV band for the merchant."
+
+      - name: status
+        description: "Whether a Trustpilot page exists for this domain."
+
+      - name: total_review_count
+        description: "Total reviews found on Trustpilot (from page checker)."
+        tests:
+          - not_null
+
+      - name: analysed_review_count
+        description: "Number of reviews that went through LLM analysis."
+
+      - name: avg_rating
+        description: "Average star rating across analysed reviews."
+
+      - name: pct_positive
+        description: "Percentage of analysed reviews with positive sentiment."
+
+      - name: pct_neutral
+        description: "Percentage of analysed reviews with neutral sentiment."
+
+      - name: pct_negative
+        description: "Percentage of analysed reviews with negative sentiment."
+
+      - name: pct_customer_service
+        description: "Percentage of reviews categorised as customer_service."

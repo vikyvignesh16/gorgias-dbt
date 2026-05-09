@@ -49,3 +49,127 @@ models:
 
       - name: anonymous_reviews
         description: "Count of reviews submitted by 'Guest' (anonymous) accounts."
+
+  - name: mart_trustpilot__lead_scoring
+    description: >
+      Sales lead scoring table. One row per domain with a Trustpilot page.
+      Combines lead metadata with LLM sentiment analysis to produce a lead_score
+      and outreach_priority (hot / warm / cold). Intended for sales and SDR teams
+      to prioritise outreach to ecommerce merchants unhappy with their current helpdesk.
+    columns:
+      - name: domain
+        description: "Merchant domain — primary key."
+        tests:
+          - not_null
+          - unique
+
+      - name: ecommerce_platform
+        description: "Ecommerce platform the merchant uses."
+
+      - name: helpdesk
+        description: "Current helpdesk solution used by the merchant."
+
+      - name: estimated_gmv_band
+        description: "Estimated GMV band for the merchant."
+
+      - name: total_review_count
+        description: "Total reviews found on Trustpilot."
+        tests:
+          - not_null
+
+      - name: analysed_review_count
+        description: "Number of reviews that went through LLM analysis."
+
+      - name: avg_rating
+        description: "Average star rating across analysed reviews."
+
+      - name: pct_positive
+        description: "Percentage of reviews with positive sentiment."
+
+      - name: pct_neutral
+        description: "Percentage of reviews with neutral sentiment."
+
+      - name: pct_negative
+        description: "Percentage of reviews with negative sentiment."
+
+      - name: pct_customer_service
+        description: "Percentage of reviews categorised as customer_service complaints."
+
+      - name: lead_score
+        description: >
+          Composite score (0–100): 40% negative sentiment + 30% customer_service
+          complaint rate + 30% inverse avg rating. Higher = more likely to switch helpdesk.
+        tests:
+          - not_null
+
+      - name: outreach_priority
+        description: "hot (>=30), warm (>=15), or cold (<15) based on lead_score."
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['hot', 'warm', 'cold']
+
+  - name: mart_trustpilot__competitor_analysis
+    description: >
+      Helpdesk market share and sentiment summary. One row per helpdesk.
+      Shows how many merchants use each helpdesk and how satisfied their customers
+      are — intended to identify which competitors' customers are most at risk of churning.
+    columns:
+      - name: helpdesk
+        description: "Helpdesk solution name."
+        tests:
+          - not_null
+          - unique
+
+      - name: domain_count
+        description: "Total number of merchant domains using this helpdesk."
+        tests:
+          - not_null
+
+      - name: domains_with_reviews
+        description: "Domains using this helpdesk that have a Trustpilot page."
+
+      - name: avg_rating
+        description: "Average star rating across all merchants using this helpdesk."
+
+      - name: avg_pct_positive
+        description: "Average positive sentiment percentage across merchants."
+
+      - name: avg_pct_neutral
+        description: "Average neutral sentiment percentage across merchants."
+
+      - name: avg_pct_negative
+        description: "Average negative sentiment percentage across merchants."
+
+      - name: avg_pct_customer_service
+        description: "Average customer_service complaint rate across merchants."
+
+  - name: mart_trustpilot__sentiment_by_category
+    description: >
+      Review volume and sentiment breakdown by complaint category.
+      One row per main_category. Shows which topics drive the most reviews
+      and which are most negatively rated — useful for product and CX teams.
+    columns:
+      - name: main_category
+        description: "LLM-assigned review category."
+        tests:
+          - not_null
+          - unique
+
+      - name: total_reviews
+        description: "Total reviews in this category."
+        tests:
+          - not_null
+
+      - name: pct_positive
+        description: "Percentage of reviews in this category with positive sentiment."
+
+      - name: pct_neutral
+        description: "Percentage of reviews in this category with neutral sentiment."
+
+      - name: pct_negative
+        description: "Percentage of reviews in this category with negative sentiment."
+
+      - name: avg_star_rating
+        description: "Average star rating for reviews in this category."
