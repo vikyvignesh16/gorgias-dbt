@@ -12,3 +12,12 @@ SELECT
     CASE WHEN TRIM(reviewer_name) = 'Guest' THEN TRUE ELSE FALSE END    AS is_anonymous
 
 FROM {{ source('trustpilot', 'reviews') }}
+
+QUALIFY ROW_NUMBER() OVER (
+    PARTITION BY
+        domain,
+        COALESCE(TRIM(reviewer_name), ''),
+        CAST(date_published AS STRING),
+        COALESCE(TRIM(review_text), '')
+    ORDER BY review_title
+) = 1
